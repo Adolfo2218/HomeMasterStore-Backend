@@ -1,2 +1,8 @@
 package cl.duoc.homemaster.usuario;
-public enum Rol { CLIENTE, ADMIN }
+
+/** Perfiles de acceso definidos para Home Master Store. */
+public enum Rol {
+    CLIENTE,
+    VENDEDOR,
+    ADMIN
+}

@@ -26,4 +26,9 @@ class AuthApiTest {
  @Test void productosPublicos()throws Exception {
   mvc.perform(get("/api/productos")).andExpect(status().isOk());
  }
+ @Test void tokenInvalidoDevuelve401() throws Exception {
+  mvc.perform(get("/api/usuarios").header("Authorization", "Bearer token-invalido"))
+    .andExpect(status().isUnauthorized())
+    .andExpect(jsonPath("$.message").value("Token inválido o sesión expirada"));
+ }
 }

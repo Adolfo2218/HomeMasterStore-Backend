@@ -1,39 +1,55 @@
-# Home Master Store — Backend, etapa 1
+# HomeMasterStore – Backend
 
-API REST académica creada con **Spring Boot 3.5.14, Java 17+, Spring Data JPA, H2 y Swagger UI**.
-Incluye el catálogo original de **16 productos**. Es el **primer hito** de EP3: todavía **NO incluye JWT, usuarios, roles ni conexión activa desde React**. Los endpoints de escritura están abiertos: **solo ejecutar localmente**, nunca exponer a Internet.
+API REST de Home Master Store construida con Java 17 y Spring Boot 3.5.14.
 
-## Ejecutar fácil (H2 local, sin instalar MySQL)
-1. Instalar JDK 17 o 21 y Maven 3.6.3+ (`java -version` y `mvn -version`).
-2. Abrir CMD en esta carpeta y ejecutar `mvn spring-boot:run`.
-3. Visitar http://localhost:8080/swagger-ui.html para ver y probar la API.
-4. Visitar http://localhost:8080/api/productos para ver los productos en JSON.
-5. Los datos persisten en la carpeta local `datos/` (ignorada por Git).
+## Requisitos
+- JDK 17 o superior.
+- Maven 3.9 o superior.
+- Para la configuración local inicial se utiliza H2 en archivo.
 
-## Usar MySQL (opcional)
-1. Con Docker instalado: `docker compose up -d`.
-2. Ejecutar `mvn spring-boot:run -Dspring-boot.run.profiles=mysql`.
-3. La configuración está en `src/main/resources/application-mysql.properties`. Cambiar contraseñas para cualquier entorno real; las incluidas son **solo de laboratorio**.
+## Ejecutar
 
-## Endpoints
-| Método | Ruta | Resultado |
-|---|---|---|
-| GET | `/api/productos` | Lista todos los productos |
-| GET | `/api/productos?categoria=Semillas` | Filtra por categoría |
-| GET | `/api/productos/{id}` | Detalle (404 si no existe) |
-| POST | `/api/productos` | Crear (201) |
-| PUT | `/api/productos/{id}` | Actualizar |
-| DELETE | `/api/productos/{id}` | Eliminar (204) |
+Configura primero una clave JWT Base64 aleatoria de al menos 32 bytes en `HMS_JWT_SECRET`.
 
-Ejemplo POST JSON: `{"nombre":"Semillas de zapallo","precio":2500,"imagen":"img/1.jpg","categoria":"Semillas","etiqueta":"Nuevo"}`
+Windows PowerShell (ejemplo de variable; genera tu propia clave):
+
+```powershell
+$env:HMS_JWT_SECRET="<CLAVE_BASE64_DE_32_BYTES_O_MAS>"
+mvn spring-boot:run
+```
+
+Linux/macOS:
+
+```bash
+export HMS_JWT_SECRET="<CLAVE_BASE64_DE_32_BYTES_O_MAS>"
+mvn spring-boot:run
+```
+
+- API: `http://localhost:8080/api/v1`
+- Swagger: `http://localhost:8080/swagger-ui.html`
+- Consola H2 (desarrollo): `http://localhost:8080/h2-console`
+
+## Perfiles
+
+H2 permanece como perfil predeterminado mientras se confirma la configuración MySQL solicitada por el docente. El perfil MySQL está preparado en `application-mysql.properties` y requiere `DB_URL`, `DB_USER` y `DB_PASSWORD`:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+```
+
+No guardar contraseñas ni secretos reales en GitHub.
+
+## Funcionalidades principales
+- Autenticación JWT con refresh token en cookie HttpOnly.
+- Roles ADMIN, VENDEDOR y CLIENTE.
+- CRUD de usuarios, productos y categorías.
+- Órdenes y detalle de compra con validación y descuento de stock transaccional.
+- Endpoints versionados `/api/v1` y alias `/api` para compatibilidad.
 
 ## Pruebas
-`mvn test` realiza dos comprobaciones sobre la API usando MockMvc y una base H2 local de prueba.
 
-## Próximo hito
-1. Agregar usuarios persistentes con contraseñas BCrypt.
-2. Spring Security, roles y JWT, incluida renovación de sesión.
-3. Sustituir los datos locales del React por llamadas a `/api/productos` y la API de autenticación.
-4. Probar flujos de integración y generar capturas para la documentación.
+```bash
+mvn clean test
+```
 
-**Nota:** los productos con precio 0 provienen del catálogo original y deben corregirse antes de considerar la tienda lista para venta.
+Consulta `documentacion/ERS-HomeMasterStore.md`, `documentacion/API-REST-v1.md` y `documentacion/MATRIZ-RETROALIMENTACION-ENCARGO.md`.

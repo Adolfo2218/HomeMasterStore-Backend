@@ -14,10 +14,17 @@ public class JwtFilter extends OncePerRequestFilter {
  @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain) throws ServletException,IOException {
   String value=req.getHeader("Authorization");
   if(value!=null&&value.startsWith("Bearer ")&&SecurityContextHolder.getContext().getAuthentication()==null){
-   try { Long id=jwt.usuarioId(value.substring(7)); Usuario u=usuarios.findById(id).orElse(null);
-    if(u!=null&&u.isHabilitado())SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(u,null,List.of(new SimpleGrantedAuthority("ROLE_"+u.getRol().name()))));
-   } catch(Exception ignored) { /* token caducado o invalido: peticion no autenticada */ }
+   try {
+    Long id=jwt.usuarioId(value.substring(7)); Usuario u=usuarios.findById(id).orElse(null);
+    if(u==null || !u.isHabilitado()) { responderNoAutorizado(res); return; }
+    SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(u,null,List.of(new SimpleGrantedAuthority("ROLE_"+u.getRol().name()))));
+   } catch(Exception ignored) { responderNoAutorizado(res); return; }
   }
   chain.doFilter(req,res);
+ }
+ private void responderNoAutorizado(HttpServletResponse response) throws IOException {
+  response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+  response.setContentType("application/json;charset=UTF-8");
+  response.getWriter().write("{\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Token inválido o sesión expirada\"}");
  }
 }
